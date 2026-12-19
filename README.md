@@ -20,6 +20,18 @@ the RG DS itself.
 It also lists what's on the card, lets you pick an older ROCKNIX release if the newest one misbehaves,
 and refuses to touch anything that looks like a Mac drive.
 
+### The device
+
+- **The lid** stays closed until a card is in the reader, then swings open. When a job ejects the card it shuts
+  again and shows how the job went. Click it to open it anyway; click the hinge to close it.
+- **Card sigils.** Every card gets its own glyph and name, like "Lime Pentagon", so you know which card is
+  in the reader even though macOS calls it `disk6` one day and `disk4` the next. It's stored in a small
+  `rgds-card.json` on the card's ROCKNIX partition (safe to delete) and survives reflashing.
+- **The write map** on the top screen shows the image landing on the card, cell by cell, then the verify pass
+  sweeping over it. A cell that doesn't match the image turns red.
+- **Controllers** work: face buttons match the RG DS layout (A right, B bottom, X top, Y left), L/R pick the
+  card, the d-pad moves around, Start presses, Select refreshes.
+
 ## Requirements
 
 - macOS on Apple silicon or Intel
@@ -110,7 +122,8 @@ is in [docs/rocknix-on-rg-ds.md](docs/rocknix-on-rg-ds.md).
 ## Safety
 
 - It only lists external, physical disks and refuses internal disks, your startup disk, and anything with
-  APFS/HFS partitions. You must type the disk's name to erase it.
+  APFS/HFS partitions. To erase a card you type its disk name, then hold the erase button until its ring
+  fills.
 - Before erasing a ROCKNIX card it offers a backup and stops if the backup fails.
 - Every flash is read back and compared with the image.
 - Game copies only add files, and each one is read back to confirm its size. The storage partition is

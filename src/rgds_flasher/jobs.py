@@ -15,12 +15,14 @@ class JobRunner:
         self.lock = threading.Lock()
         self.job = None
 
-    def _start(self, kind, message):
+    def _start(self, kind, message, card=None):
         with self.lock:
             if self.job and self.job["running"]:
                 raise Busy("Something is already running")
+            # sigil: the card's sigil (the UI shows it on the closed lid); map: the flash's write map
             self.job = {"kind": kind, "running": True, "phase": "starting", "fraction": 0.0,
-                        "message": message, "log": [], "done": False, "ok": None}
+                        "message": message, "log": [], "done": False, "ok": None,
+                        "sigil": card.get("sigil") if card else None, "map": None}
             return self.job
 
     def _finish(self, job, ok, message=None):
@@ -34,6 +36,7 @@ class JobRunner:
         def update(st):
             with self.lock:
                 job.update(phase=st["phase"], fraction=st["fraction"], message=st["message"], log=st["log"])
+                job.update({k: st[k] for k in ("sigil", "map") if k in st})
         return Progress(update)
 
     def job_view(self):
@@ -44,9 +47,9 @@ class JobRunner:
         job = self.job
         return bool(job and job["running"])
 
-    def run_simple(self, kind, fn, message):
+    def run_simple(self, kind, fn, message, card=None):
         """Run fn(prog) in the background. fn returns the message shown when it's done."""
-        job = self._start(kind, message)
+        job = self._start(kind, message, card)
 
         def run():
             prog = self._progress_for(job)
@@ -62,7 +65,7 @@ class JobRunner:
 
         open_dev(path) opens a disk device through authopen (the macOS password dialog) and
         returns a file descriptor; open_dev.close(fd) closes it."""
-        job = self._start(kind, message)
+        job = self._start(kind, message, d)
 
         def run():
             prog = self._progress_for(job)
@@ -88,7 +91,8 @@ class JobRunner:
                     except OSError:
                         pass
             try:
-                prog.log("Target: /dev/%s, %s %s" % (d["id"], fmt(d["size"]), d["media"]))
+                prog.log("Target: /dev/%s, %s %s%s" % (d["id"], fmt(d["size"]), d["media"],
+                                                      " (%s)" % d["sigil"]["name"] if d.get("sigil") else ""))
                 unmount(d["id"], prog)
                 card = find_disk(d["id"])
                 if card["problems"] or card["size"] != d["size"]:

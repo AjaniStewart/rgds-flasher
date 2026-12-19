@@ -44,6 +44,7 @@ def _post_routes(app: App):
         "/api/backup": app.start_backup,
         "/api/scan": app.start_scan,
         "/api/fixboot": app.start_fixboot,
+        "/api/sigil": app.assign_sigil,
         "/api/games/copy": app.start_games,
         "/api/games/pick": lambda b: app.pick_games_dir(),
         "/api/games/dir": lambda b: app.settings.set_games_dir(b.get("path")),

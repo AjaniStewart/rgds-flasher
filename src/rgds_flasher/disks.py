@@ -12,6 +12,7 @@ import time
 from .bootconfig import device_by_dtb, read_boot_dtb
 from .config import AUTHOPEN, BIG_DISK, DISKUTIL, LINUX_CONTENT, MAC_CONTENT
 from .progress import Cancelled, Progress
+from .sigil import describe, read_card_id
 
 
 def _plist(cmd):
@@ -53,12 +54,14 @@ def describe_disk(entry: dict, boot) -> dict:
     boot_mount = part_mountpoint(fat) if fat else None
     boot_dtb = read_boot_dtb(boot_mount) if boot_mount else None
     dev = device_by_dtb(boot_dtb)
+    card_id = read_card_id(boot_mount) if boot_mount else None
     return {"id": did, "size": size, "media": info.get("MediaName", "") or "",
             "bus": info.get("BusProtocol", "") or "", "parts": parts,
             "problems": problems, "warnings": warnings,
             "rocknix": bool(fat and linux), "fat_part": fat, "linux_part": linux,
             "boot_mounted": bool(boot_mount), "boot_dtb": boot_dtb,
-            "boot_device": dev["name"] if dev else boot_dtb}
+            "boot_device": dev["name"] if dev else boot_dtb,
+            "card_id": card_id, "sigil": describe(card_id) if card_id else None}
 
 
 def part_mountpoint(part: str):

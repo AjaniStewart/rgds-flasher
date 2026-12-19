@@ -20,6 +20,7 @@ src/rgds_flasher/
 ├── disks.py        diskutil: list/describe/unmount/eject disks; authopen
 ├── image.py        write an .img/.img.gz to an open disk and verify it
 ├── bootconfig.py   read/write the FDT line in extlinux/extlinux.conf
+├── sigil.py        the card's id (rgds-card.json on the ROCKNIX partition) and the glyph/name derived from it
 ├── boot_setup.py   mount the ROCKNIX partition and set the device tree
 ├── ext4.py         debugfs/e2fsck helpers: listing, free space, finding the games folder
 ├── library.py      your games folder: which file goes into which system folder
@@ -62,12 +63,29 @@ user with `chown`.
 
 ```
 disk6   (62.5 GB)
-├─ disk6s1  FAT32  "ROCKNIX"  KERNEL, SYSTEM, device_trees/, extlinux/extlinux.conf   (/flash on the device)
+├─ disk6s1  FAT32  "ROCKNIX"  KERNEL, SYSTEM, device_trees/, extlinux/extlinux.conf,  (/flash on the device)
+│                             rgds-card.json (the app's card id)
 └─ disk6s2  ext4   "STORAGE"  games-internal/roms/<system>/, .config/, …             (/storage on the device)
 ```
 
 ROCKNIX shows `/storage/games-internal/roms` at `/storage/roms` through a mount, so the app writes into
 `games-internal/roms` and only into system folders that already exist there.
+
+## Card identity
+
+macOS numbers disks in the order they appear, and every card flashed from the same image has the same
+partition UUIDs, so neither identifies a card. The app keeps a random 16-hex-digit id in `rgds-card.json` on
+the ROCKNIX partition (a plain FAT write, no password). `disks.describe_disk` reads it when that partition
+is mounted, and `sigil.describe` turns it into the glyph (shape, hue, inner mark, notches, turn) and the
+two-word name the UI shows. A flash reads the id before erasing and `boot_setup.set_boot_device` writes it
+back afterwards.
+
+## Progress the UI draws
+
+A job's state (`JobRunner.job_view`) has `phase`, `fraction`, `message` and `log`, plus `sigil` (the card
+it's working on) and, for a flash, `map`: `image.WriteMap` as one character per cell (`.` waiting,
+`w` written, `z` written but all zeros, `v`/`y` verified, `x` didn't match), with the image and card sizes.
+The top screen draws it on a canvas.
 
 ## HTTP API
 
