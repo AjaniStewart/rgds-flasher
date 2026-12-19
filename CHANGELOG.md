@@ -1,13 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-19)
 
 - No default games folder: you choose one the first time. (The old default, `~/Downloads/roms`, and its
   button are gone; a folder you already chose is kept.)
 - e2fsprogs from MacPorts (`/opt/local/sbin`) is found as well as Homebrew's.
 - Install with `uv tool install git+https://github.com/AjaniStewart/rgds-flasher`, no clone needed.
 - Docs: generic install steps, `brew --prefix` paths that work on Intel and Apple silicon, Terminal first.
-- CI runs the tests and lint on macOS.
+- CI runs the tests and lint on macOS with Python 3.9, 3.12 and 3.13.
 
 ## 0.2.0 (2026-12-19)
 

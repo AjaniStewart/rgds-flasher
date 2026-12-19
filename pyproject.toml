@@ -1,6 +1,6 @@
 [project]
 name = "rgds-flasher"
-version = "0.2.0"
+version = "0.3.0"
 description = "Flash, repair, back up and load games onto a ROCKNIX microSD card for the Anbernic RG DS, from a Mac."
 readme = "README.md"
 license = "MIT"
