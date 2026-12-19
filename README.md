@@ -14,7 +14,7 @@ the RG DS itself.
 | **A · Erase & flash** | Downloads the right ROCKNIX image (or uses one you have), backs up the card's games first, writes and verifies the image, then points the boot config at the RG DS's device tree. |
 | **B · Repair** | Checks and fixes both card partitions (`fsck_msdos` and `e2fsck`) without erasing anything. Try this first when the card stops booting. |
 | **Y · Back up** | Copies the card's games (and the saves next to them) plus ROCKNIX's settings to `~/RG DS Backups/<date>`, and checks every file arrived. |
-| **X · Copy new games** | Copies games from your games folder (default `~/Downloads/roms`) into the card's ROCKNIX system folders. Only adds what's missing and never deletes anything. |
+| **X · Copy new games** | Copies games from a folder you choose on your Mac into the card's ROCKNIX system folders. Only adds what's missing and never deletes anything. |
 | **Fix boot config** | Re-points a card at the right device (RG DS, RG DS Plus, Powkiddy X55/X35s). No password needed. |
 
 It also lists what's on the card, lets you pick an older ROCKNIX release if the newest one misbehaves,
@@ -23,43 +23,58 @@ and refuses to touch anything that looks like a Mac drive.
 ## Requirements
 
 - macOS on Apple silicon or Intel
-- [Homebrew](https://brew.sh)
-- [uv](https://docs.astral.sh/uv/) to run the app, and [e2fsprogs](https://e2fsprogs.sourceforge.net/) for the card's Linux partition:
+- [uv](https://docs.astral.sh/uv/) to run the app, and [e2fsprogs](https://e2fsprogs.sourceforge.net/) for the
+  card's Linux partition. With [Homebrew](https://brew.sh):
 
   ```bash
   brew install uv e2fsprogs
   ```
 
-- iTerm or Terminal, which the app uses for the one step that needs `sudo` (see [How it works](#how-it-works))
+  MacPorts works too (`sudo port install e2fsprogs`), and uv has
+  [other installers](https://docs.astral.sh/uv/getting-started/installation/).
 - A microSD card reader
+
+The app opens a Terminal window for the steps that need `sudo` (iTerm is used instead if you have it; see
+[How it works](#how-it-works)).
 
 ## Install
 
+Install it as a command:
+
 ```bash
-git clone https://github.com/<you>/rgds-flasher.git ~/Developer/rgds-flasher
-cd ~/Developer/rgds-flasher
-uv sync
+uv tool install git+https://github.com/AjaniStewart/rgds-flasher
 ```
 
-`uv sync` creates a virtual environment in `.venv` with a compatible Python. The app itself only uses the
-standard library.
-
-## Run
+Then run it from any folder:
 
 ```bash
-cd ~/Developer/rgds-flasher
+rgds-flasher
+```
+
+Or, to run from a clone (needed for the [Raycast launcher](#optional-launch-from-raycast)):
+
+```bash
+git clone https://github.com/AjaniStewart/rgds-flasher.git
+cd rgds-flasher
 uv run rgds-flasher
 ```
 
-It opens in your browser at a private `http://127.0.0.1:…` address. Launching it again while it's running
-just reopens the window. Stop it with **Quit**, or close the tab and it quits by itself after 15 minutes
+Either way uv sets up a compatible Python for you. To update the installed command later, run
+`uv tool upgrade rgds-flasher`. The app itself only uses the standard library.
+
+## Run
+
+The app opens in your browser at a private `http://127.0.0.1:…` address. Launching it again while it's
+running just reopens the window. Stop it with **Quit**, or close the tab and it quits by itself after 15 minutes
 (never while a job is running).
 
-### Launch from Raycast
+### Optional: launch from Raycast
+
+If you use [Raycast](https://www.raycast.com) and run the app from a clone:
 
 1. Open Raycast's settings → **Extensions** → **+** → **Add Script Directory**.
-2. Pick the `raycast/` folder inside the repo (for example `~/Developer/rgds-flasher/raycast`).
-3. Press ⌘Space, type **RG DS Flasher**, and press Return.
+2. Pick the `raycast/` folder inside your clone.
+3. Open Raycast, type **RG DS Flasher**, and press Return.
 
 The launcher finds `uv` on its own and logs to `~/Library/Logs/rgds-flasher.log`.
 
@@ -68,8 +83,8 @@ The launcher finds `uv` on its own and logs to `~/Library/Logs/rgds-flasher.log`
 1. **Flash a new card:** choose the version and device, press **Download**, select the card, then **A**. Type
    the disk name (for example `disk6`) to confirm. Put the card in the RG DS and let the first boot finish;
    it grows the storage partition and reboots into the menu.
-2. **Add games:** put them in `~/Downloads/roms/<system>/` (for example `gba/`, `nds/`, `3ds/`), insert the
-   card, and press **X**. Folder names follow ROCKNIX's (`gba`, `nds`, `snes`, `psx`, …); friendly names
+2. **Add games:** keep them in a folder on your Mac with one subfolder per system (for example
+   `gba/`, `nds/`, `3ds/`), choose that folder under **Games**, insert the card, and press **X**. Folder names follow ROCKNIX's (`gba`, `nds`, `snes`, `psx`, …); friendly names
    like `Game Boy Advance` work too. Loose `.gba`, `.nds`, … files are sorted by extension.
 3. **Card won't boot?** Press **B** first. If the boot config shows the wrong device, use the **Fix** button.
 
@@ -85,8 +100,8 @@ where most of the design comes from:
 - **Flashing** opens the whole disk through macOS's own `/usr/libexec/authopen`, which shows the system
   password dialog and hands back just that open disk.
 - **Games, backups, repair and card listing** use `debugfs` and `e2fsck` from e2fsprogs, which need root.
-  macOS only lets root open the card when it's started from a terminal app, so the app opens a small iTerm
-  (or Terminal) window that asks for your password and runs the job with `sudo`.
+  macOS only lets root open the card when it's started from a terminal app, so the app opens a small
+  Terminal (or iTerm) window that asks for your password and runs the job with `sudo`.
 - **Boot config** is a plain text edit on the FAT partition, so it needs no password.
 
 Details are in [docs/architecture.md](docs/architecture.md), and what we learned about ROCKNIX on the RG DS
@@ -112,7 +127,7 @@ See [docs/troubleshooting.md](docs/troubleshooting.md): black screen on boot, ga
 
 ```bash
 uv sync
-uv run pytest        # 36 tests; the ext4 ones need e2fsprogs
+uv run pytest        # the ext4 tests need e2fsprogs
 uv run ruff check .
 ```
 

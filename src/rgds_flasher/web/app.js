@@ -120,8 +120,6 @@ function render() {
   $("ggroups").innerHTML = (G.groups || []).map(g =>
     `<div class="sys${g.how === "extension" ? " ext" : ""}" title="${g.how === "extension" ? "Loose files sorted by extension" : "Subfolder"}"><b>${esc(g.name)}</b> <span>${g.files} · ${fmt(g.bytes)}</span></div>`).join("");
   $("gpick").disabled = busy; $("grescan").disabled = busy || !G.dir; $("gusepath").disabled = busy;
-  const gdef = $("gdefault"); gdef.classList.toggle("hidden", !(S.default_games_dir && G.dir !== S.default_games_dir));
-  gdef.disabled = busy;
   $("greveal").disabled = !G.dir || !!G.error;
   $("gcopy").disabled = busy || !d || !d.rocknix || !S.e2fsck || !G.files;
   let gh = "";
@@ -160,7 +158,6 @@ $("uselocal").onclick = () => act("/api/local", { path: $("localpath").value });
 $("refresh").onclick = async () => { await loadDisks(); render(); };
 $("gpick").onclick = () => gact("/api/games/pick");
 $("gusepath").onclick = () => gact("/api/games/dir", { path: $("gpath").value });
-$("gdefault").onclick = () => gact("/api/games/default");
 $("greveal").onclick = () => gact("/api/games/reveal");
 $("grescan").onclick = async () => { await loadGames(); render(); };
 $("gcopy").onclick = () => { const d = selectedDisk(); if (d) act("/api/games/copy", { disk: d.id, size: d.size }); };

@@ -48,10 +48,12 @@ case-sensitive, and you should copy into the folders that already exist rather t
 
 ## Working with the card on macOS
 
-- macOS can't write ext4. Use Homebrew's e2fsprogs (`brew install e2fsprogs`); the tools are in
-  `/opt/homebrew/opt/e2fsprogs/sbin` (`e2fsck`, `debugfs`, `mke2fs`).
+- macOS can't write ext4. Use e2fsprogs (`brew install e2fsprogs`); Homebrew doesn't put the tools on
+  your `PATH`, they're in `$(brew --prefix e2fsprogs)/sbin` (`e2fsck`, `debugfs`, `mke2fs`). With MacPorts
+  they're in `/opt/local/sbin`.
 - `sudo` from a terminal can open the partitions:
-  `sudo /opt/homebrew/opt/e2fsprogs/sbin/debugfs -R 'ls -l /games-internal/roms' /dev/disk6s2`.
+  `sudo "$(brew --prefix e2fsprogs)/sbin/debugfs" -R 'ls -l /games-internal/roms' /dev/diskNs2`, where
+  `diskN` is the card (`diskutil list` shows it).
 - Processes started via the macOS administrator dialog can't (*Operation not permitted*).
   `/usr/libexec/authopen` works for writing the whole disk, but tools can't reuse its descriptor through
   `/dev/fd`.
@@ -64,7 +66,7 @@ A dead battery or pulling the card while ROCKNIX runs can leave the ext4 journal
 fails with *Inode bitmap checksum does not match bitmap*. Fix it with:
 
 ```bash
-sudo /opt/homebrew/opt/e2fsprogs/sbin/e2fsck -f -y /dev/disk6s2
+sudo "$(brew --prefix e2fsprogs)/sbin/e2fsck" -f -y /dev/diskNs2   # diskN is the card: see diskutil list
 ```
 
 The app runs this automatically before reading or writing games. A note that the "last mount time is in

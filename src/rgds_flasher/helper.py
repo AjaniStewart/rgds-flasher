@@ -100,7 +100,7 @@ def stage_games(games_dir: str) -> str:
     os.makedirs(WORK_DIR, exist_ok=True)
     if os.stat(games_dir).st_dev != os.stat(WORK_DIR).st_dev:
         raise RuntimeError("Your games folder is on a different drive. Move it to this Mac's main drive "
-                           "(for example Downloads/roms) and try again.")
+                           "(anywhere in your home folder) and try again.")
     dest = os.path.join(WORK_DIR, "stage-%s" % secrets.token_hex(4))
     cmd = ["/bin/cp", "-cR", games_dir, dest] if sys.platform == "darwin" else \
         ["cp", "-R", "--reflink=auto", games_dir, dest]

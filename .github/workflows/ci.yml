@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install e2fsprogs (for the ext4 tests)
+        run: brew install e2fsprogs
+      - name: Install dependencies
+        run: uv sync --python ${{ matrix.python }}
+      - name: Lint
+        run: uv run ruff check .
+      - name: Test
+        run: uv run pytest

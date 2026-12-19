@@ -5,21 +5,13 @@ import json
 import os
 import time
 
-from .config import CONFIG_PATH, DEFAULT_DEVICE, DEFAULT_GAMES_DIR, DEVICES
+from .config import CONFIG_PATH, DEFAULT_DEVICE, DEVICES
 
 
 class Settings:
     def __init__(self, lock, path: str = CONFIG_PATH):
         self.lock, self.path = lock, path
         self.data = self._load()
-        if not self.data.get("default_games_v1"):  # one-time switch to the default games folder
-            self.data["default_games_v1"] = True
-            if os.path.isdir(DEFAULT_GAMES_DIR):
-                self.data["games_dir"] = DEFAULT_GAMES_DIR
-            try:
-                self.save()
-            except OSError:
-                pass
 
     def _load(self) -> dict:
         try:
@@ -35,11 +27,8 @@ class Settings:
 
     # ---- games folder
     def games_dir(self):
-        """Your chosen games folder, else ~/Downloads/roms if it exists."""
-        gd = self.data.get("games_dir")
-        if gd:
-            return gd
-        return DEFAULT_GAMES_DIR if os.path.isdir(DEFAULT_GAMES_DIR) else None
+        """Your chosen games folder, or None until you pick one."""
+        return self.data.get("games_dir") or None
 
     def set_games_dir(self, path):
         path = os.path.abspath(os.path.expanduser((path or "").strip()))

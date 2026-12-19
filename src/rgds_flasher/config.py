@@ -45,12 +45,16 @@ def _tool(path: str) -> str:
 DISKUTIL = _tool("/usr/sbin/diskutil")
 FSCK_MSDOS = _tool("/sbin/fsck_msdos")
 AUTHOPEN = _tool("/usr/libexec/authopen")
-E2FSCK_PATHS = ["/opt/homebrew/opt/e2fsprogs/sbin/e2fsck", "/usr/local/opt/e2fsprogs/sbin/e2fsck",
-                "/opt/homebrew/sbin/e2fsck", "/usr/local/sbin/e2fsck"]
+# Fixed install locations only, never a PATH lookup: the root helper refuses any e2fsck that isn't
+# listed here, so a tampered job file can't get it to run some other program as root.
+E2FSCK_PATHS = ["/opt/homebrew/opt/e2fsprogs/sbin/e2fsck",  # Homebrew, Apple silicon
+                "/usr/local/opt/e2fsprogs/sbin/e2fsck",  # Homebrew, Intel
+                "/opt/homebrew/sbin/e2fsck", "/usr/local/sbin/e2fsck",  # Homebrew, if linked
+                "/opt/local/sbin/e2fsck"]  # MacPorts (`sudo port install e2fsprogs`)
 
 
 def find_e2fsck():
-    """Homebrew's e2fsck (from `brew install e2fsprogs`), or None."""
+    """e2fsck from Homebrew (`brew install e2fsprogs`) or MacPorts, or None."""
     return next((p for p in E2FSCK_PATHS if os.access(p, os.X_OK)), None)
 
 
@@ -66,7 +70,6 @@ else:
 WORK_DIR = os.path.join(CACHE_DIR, "work")  # job files for the root helper
 RUN_FILE = os.path.join(os.path.dirname(CONFIG_PATH), "running.json")  # single-instance marker
 BACKUP_ROOT = os.path.expanduser("~/RG DS Backups")
-DEFAULT_GAMES_DIR = os.path.expanduser("~/Downloads/roms")
 IDLE_QUIT = 15 * 60  # quit after this long with no browser tab open (and nothing running)
 
 # --------------------------------------------------------------------------- games folders

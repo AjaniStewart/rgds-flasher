@@ -12,7 +12,7 @@ src/rgds_flasher/
 ├── app.py          App: release/image state, games folder, what the UI shows (state())
 ├── actions.py      the card actions behind A/B/X/Y, listing and Fix boot config
 ├── jobs.py         one background job at a time; unmount → work → eject; authopen device access
-├── privileged.py   runs a job as root via sudo in an iTerm/Terminal window and relays its progress
+├── privileged.py   runs a job as root via sudo in a Terminal/iTerm window and relays its progress
 ├── helper.py       the root helper (runs as root): validates the disk, runs the job, reports via JSON
 ├── settings.py     saved choices: games folder, device, latest backup
 ├── config.py       constants, paths, device and folder tables
@@ -36,7 +36,7 @@ src/rgds_flasher/
 | --- | --- | --- |
 | List disks, mount/eject, edit boot config | nothing | `diskutil`, plain file edits |
 | Write the image | raw write to `/dev/rdiskN` | `/usr/libexec/authopen` (system password dialog) passes an open file descriptor back to the app |
-| Games, backup, repair, card listing | root for `debugfs`/`e2fsck`/`fsck_msdos` | `sudo` in an iTerm/Terminal window running `python -m rgds_flasher --helper` |
+| Games, backup, repair, card listing | root for `debugfs`/`e2fsck`/`fsck_msdos` | `sudo` in a Terminal/iTerm window running `python -m rgds_flasher --helper` |
 
 Why not one mechanism for everything? On macOS:
 
@@ -49,8 +49,8 @@ Why not one mechanism for everything? On macOS:
 ### The root helper
 
 `privileged.run_root()` writes a job file to `~/Library/Caches/RGDSFlasher/work/` (not privacy-protected,
-so root can read it) and a short shell script, then asks iTerm (via AppleScript) to run that script. The
-script runs `sudo <venv python> -m rgds_flasher --helper job.json --progress progress.json` and writes the
+so root can read it) and a short shell script, then asks Terminal (or iTerm, if installed) via AppleScript
+to run that script. The script runs `sudo <venv python> -m rgds_flasher --helper job.json --progress progress.json` and writes the
 exit code to a file. The app polls the progress file, relays it to the UI, and finishes when the exit file
 appears. If `sudo` fails or is cancelled, nothing ran and the card is left unchanged.
 

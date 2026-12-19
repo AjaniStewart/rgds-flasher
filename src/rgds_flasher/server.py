@@ -47,7 +47,6 @@ def _post_routes(app: App):
         "/api/games/copy": app.start_games,
         "/api/games/pick": lambda b: app.pick_games_dir(),
         "/api/games/dir": lambda b: app.settings.set_games_dir(b.get("path")),
-        "/api/games/default": lambda b: app.reset_games_dir(),
         "/api/games/reveal": lambda b: app.reveal_games_dir(),
         "/api/games/use-backup": lambda b: app.use_backup_as_games(),
         "/api/backup/reveal": lambda b: app.reveal_backup(),

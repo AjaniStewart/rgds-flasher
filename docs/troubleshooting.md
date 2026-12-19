@@ -1,7 +1,8 @@
 # Troubleshooting
 
 The app's top screen shows a log for every job; most answers are in there. Its own output (startup errors,
-crashes) goes to `~/Library/Logs/rgds-flasher.log` when launched from Raycast.
+crashes) goes to the terminal you started it from, or to `~/Library/Logs/rgds-flasher.log` when launched
+from Raycast.
 
 ## The RG DS shows a black screen
 
@@ -24,8 +25,8 @@ crashes) goes to `~/Library/Logs/rgds-flasher.log` when launched from Raycast.
 
 ## "Operation not permitted" or "Permission denied"
 
-- The card steps need the iTerm/Terminal password window. If macOS asks whether the app (or Raycast) may
-  control iTerm, click **OK**. To change it later: System Settings → Privacy & Security → Automation.
+- The card steps need the Terminal (or iTerm) password window. If macOS asks whether the app, your
+  terminal or Raycast may control Terminal or iTerm, click **OK**. To change it later: System Settings → Privacy & Security → Automation.
 - If macOS asks about access to a removable volume, Downloads or Documents, allow it. That's for the
   `ROCKNIX` drive and your games folder.
 - You shouldn't need Full Disk Access.
@@ -33,14 +34,15 @@ crashes) goes to `~/Library/Logs/rgds-flasher.log` when launched from Raycast.
 ## "Inode bitmap checksum does not match" or e2fsck errors
 
 The storage partition wasn't shut down cleanly. **B · Repair** fixes it, and **X**/**Y** run the same check
-first. From a terminal: `sudo /opt/homebrew/opt/e2fsprogs/sbin/e2fsck -f -y /dev/diskNs2`.
+first. From a terminal: `sudo "$(brew --prefix e2fsprogs)/sbin/e2fsck" -f -y /dev/diskNs2`, where
+`diskN` is the card (`diskutil list` shows it).
 
 ## The card won't eject
 
 Spotlight often holds a freshly mounted `ROCKNIX` drive for a few seconds. The app retries and then forces
 it. If the log still says it couldn't, eject **ROCKNIX** in Finder before pulling the card.
 
-## Raycast
+## Raycast (optional launcher)
 
 - **The command doesn't appear:** add the `raycast/` folder inside the repo (not the repo root) as a script
   directory.
@@ -50,5 +52,5 @@ it. If the log still says it couldn't, eject **ROCKNIX** in Finder before pullin
 
 ## The app says it's already running, but no window opens
 
-Open the URL printed in the log, or quit it: `pkill -f rgds-flasher`. A stale
+Open the URL printed in the terminal or log, or quit it: `pkill -f rgds-flasher`. A stale
 `~/Library/Application Support/RGDSFlasher/running.json` is ignored automatically.

@@ -7,7 +7,7 @@ import sys
 import threading
 
 from .actions import CardActions
-from .config import BACKUP_ROOT, CACHE_DIR, DEFAULT_GAMES_DIR, DEVICES, find_e2fsck
+from .config import BACKUP_ROOT, CACHE_DIR, DEVICES, find_e2fsck
 from .jobs import JobRunner
 from .library import summarize_games
 from .progress import fmt
@@ -98,10 +98,6 @@ class App(JobRunner, CardActions):
         elif "-128" not in r.stderr:
             raise ValueError("Couldn't open the folder picker. Paste the folder's path instead.")
 
-    def reset_games_dir(self):
-        os.makedirs(DEFAULT_GAMES_DIR, exist_ok=True)
-        self.settings.set_games_dir(DEFAULT_GAMES_DIR)
-
     def use_backup_as_games(self):
         lb = self.settings.last_backup()
         if not lb or not os.path.isdir(os.path.join(lb["path"], "roms")):
@@ -134,7 +130,7 @@ class App(JobRunner, CardActions):
         return {"release": rel, "release_error": err, "image": img, "e2fsck": find_e2fsck(),
                 "releases": self.releases, "devices": DEVICES, "device": self.settings.device(),
                 "last_backup": self.settings.last_backup(), "card_contents": self.card_contents,
-                "games_dir": self.settings.games_dir(), "default_games_dir": DEFAULT_GAMES_DIR,
+                "games_dir": self.settings.games_dir(),
                 "platform": sys.platform, "job": self.job_view()}
 
     def start_background_refresh(self):

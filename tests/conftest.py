@@ -11,8 +11,9 @@ import pytest  # noqa: E402
 
 
 def tool(name):
-    """An e2fsprogs tool: Homebrew's keg-only install on a Mac, the system one on Linux."""
-    for d in ("/opt/homebrew/opt/e2fsprogs/sbin", "/usr/local/opt/e2fsprogs/sbin", "/usr/sbin", "/sbin"):
+    """An e2fsprogs tool: Homebrew's or MacPorts' install on a Mac, the system one on Linux."""
+    for d in ("/opt/homebrew/opt/e2fsprogs/sbin", "/usr/local/opt/e2fsprogs/sbin", "/opt/local/sbin",
+              "/usr/sbin", "/sbin"):
         if os.path.exists(os.path.join(d, name)):
             return os.path.join(d, name)
     return shutil.which(name)

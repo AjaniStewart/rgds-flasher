@@ -27,7 +27,7 @@ points `HOME` at a temporary folder before the package is imported):
 | `test_library.py` | mapping your games folder onto system folders |
 | `test_ext4.py` | copying, listing and backing up games on a real ext4 image (needs e2fsprogs) |
 | `test_releases.py` | picking the right GitHub release asset, the download cache |
-| `test_settings.py` | saved choices and the default games folder |
+| `test_settings.py` | saved choices: games folder, device, latest backup |
 | `test_privileged.py` | the sudo script and AppleScript the root helper uses |
 | `test_server.py` | static files, token/Host checks, API calls |
 

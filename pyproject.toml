@@ -5,6 +5,8 @@ description = "Flash, repair, back up and load games onto a ROCKNIX microSD card
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
+authors = [{ name = "Ajani Stewart" }]
+keywords = ["rocknix", "anbernic", "rg-ds", "microsd", "flasher", "retro-handheld"]
 requires-python = ">=3.9"
 dependencies = []  # standard library only
 classifiers = [
@@ -13,6 +15,11 @@ classifiers = [
     "Topic :: System :: Filesystems",
     "Topic :: Games/Entertainment",
 ]
+
+[project.urls]
+Homepage = "https://github.com/AjaniStewart/rgds-flasher"
+Issues = "https://github.com/AjaniStewart/rgds-flasher/issues"
+Changelog = "https://github.com/AjaniStewart/rgds-flasher/blob/main/CHANGELOG.md"
 
 [project.scripts]
 rgds-flasher = "rgds_flasher.cli:main"
