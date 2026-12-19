@@ -50,3 +50,13 @@ def test_missing_disk_has_a_clear_error(fake_diskutil):
 def test_authopen_rejects_anything_but_disk_devices():
     with pytest.raises(RuntimeError):
         disks.authopen("/etc/passwd")
+
+
+def test_a_card_with_a_sigil_file_is_recognised(fake_diskutil, tmp_path):
+    from rgds_flasher import sigil
+    cid = sigil.write_card_id(str(tmp_path), sigil.new_id())
+    fake_diskutil["disk6s1"] = {"MountPoint": str(tmp_path)}
+    d = disks.find_disk("disk6")
+    assert d["card_id"] == cid and d["sigil"]["name"] == sigil.describe(cid)["name"]
+    del fake_diskutil["disk6s1"]
+    assert disks.find_disk("disk6")["sigil"] is None  # not mounted: unknown, not a new card

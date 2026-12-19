@@ -8,11 +8,13 @@ from .bootconfig import device_by_dtb, write_boot_dtb
 from .config import DISKUTIL
 from .disks import find_disk, part_mountpoint
 from .progress import Progress
+from .sigil import describe, write_card_id
 
 
-def set_boot_device(disk: str, device: dict, prog: Progress, wait: float = 40):
+def set_boot_device(disk: str, device: dict, prog: Progress, wait: float = 40, card_id=None):
     """Mount the card's ROCKNIX partition (no password needed) and point it at device's dtb.
-    Right after a flash macOS takes a few seconds to notice the new partitions, hence the retries."""
+    Right after a flash macOS takes a few seconds to notice the new partitions, hence the retries.
+    With card_id, also stores the card's sigil there (see sigil.py) and reports it as prog's sigil."""
     prog.set(force=True, phase="config", message="Setting the card up for the %s" % device["name"])
     deadline, last = time.time() + wait, "the ROCKNIX partition didn't appear"
     while True:
@@ -34,6 +36,10 @@ def set_boot_device(disk: str, device: dict, prog: Progress, wait: float = 40):
                         was = device_by_dtb(old)
                         prog.log("Boot config: %s -> %s (%s)" % (was["name"] if was else (old or "none"),
                                                                 device["name"], device["dtb"]))
+                    if card_id:
+                        sigil = describe(write_card_id(mount, card_id))
+                        prog.set(force=True, sigil=sigil)
+                        prog.log("Card sigil: %s" % sigil["name"])
                     return
         except PermissionError:
             raise RuntimeError("macOS didn't allow access to the card's ROCKNIX drive. Allow it when asked "

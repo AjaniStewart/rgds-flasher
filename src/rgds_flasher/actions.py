@@ -7,11 +7,12 @@ import shutil
 
 from .boot_setup import set_boot_device
 from .config import BACKUP_ROOT, find_e2fsck
-from .disks import eject, find_disk
+from .disks import eject, find_disk, part_mountpoint
 from .helper import stage_games
 from .image import write_image
 from .privileged import run_root
 from .progress import Cancelled, fmt
+from .sigil import new_id, write_card_id
 
 
 class CardActions:
@@ -53,6 +54,7 @@ class CardActions:
         image, verify = img["path"], bool(body.get("verify", True))
         backup = bool(body.get("backup")) and d["rocknix"]
         device = self.settings.device()
+        card_id = d.get("card_id") or new_id()  # a reflashed card keeps its sigil
         e2 = find_e2fsck()
         if backup and not e2:
             raise ValueError("Backing up needs e2fsprogs (brew install e2fsprogs), or untick the backup.")
@@ -68,10 +70,10 @@ class CardActions:
                     why = "%s: %s" % (e.strerror, e.filename) if isinstance(e, OSError) and e.strerror else str(e)
                     raise RuntimeError("The backup failed, so the card was NOT erased. %s" % why) from e
             fd = open_dev("/dev/r" + card["id"])
-            write_image(image, fd, prog, verify=verify)
+            write_image(image, fd, prog, verify=verify, card_size=card["size"])
             open_dev.close(fd)
             try:
-                set_boot_device(card["id"], device, prog)
+                set_boot_device(card["id"], device, prog, card_id=card_id)
             except RuntimeError as e:
                 raise RuntimeError("The card was written and verified, but one step is left: %s" % e) from e
             if info:
@@ -154,7 +156,21 @@ class CardActions:
 
         def fn(prog):
             prog.log("Target: /dev/%s, %s %s" % (d["id"], fmt(d["size"]), d["media"]))
-            set_boot_device(d["id"], dev, prog, wait=15)
+            set_boot_device(d["id"], dev, prog, wait=15, card_id=d.get("card_id") or new_id())
             eject(d["id"], prog)
             return "Boot config set for the %s. Put the card in and power on." % dev["name"]
-        self.run_simple("fixboot", fn, "Setting the boot config")
+        self.run_simple("fixboot", fn, "Setting the boot config", card=d)
+
+    # ---- give an existing card a sigil (no password)
+    def assign_sigil(self, body):
+        d = self.checked_disk(body)
+        if d.get("card_id"):
+            return
+        mount = part_mountpoint(d["fat_part"]) if d["fat_part"] else None
+        if not mount:
+            raise ValueError("The card's ROCKNIX drive isn't mounted. Unplug the card and plug it back in.")
+        try:
+            write_card_id(mount, new_id())
+        except PermissionError:
+            raise ValueError("macOS didn't allow access to the card's ROCKNIX drive. Allow it when asked "
+                             "(or under Privacy & Security > Files & Folders > Removable Volumes).") from None

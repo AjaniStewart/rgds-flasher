@@ -23,7 +23,8 @@ points `HOME` at a temporary folder before the package is imported):
 | --- | --- |
 | `test_disks.py` | diskutil parsing and the safety checks (Mac drives, internal and startup disks) |
 | `test_bootconfig.py` | editing `extlinux.conf` for different layouts |
-| `test_image.py` | writing `.img`/`.img.gz`, sector padding, catching a bad card on verify |
+| `test_sigil.py` | the card id file, the glyph/name it maps to, storing it when setting the boot device |
+| `test_image.py` | writing `.img`/`.img.gz`, sector padding, catching a bad card on verify, the write map |
 | `test_library.py` | mapping your games folder onto system folders |
 | `test_ext4.py` | copying, listing and backing up games on a real ext4 image (needs e2fsprogs) |
 | `test_releases.py` | picking the right GitHub release asset, the download cache |
@@ -38,7 +39,14 @@ points `HOME` at a temporary folder before the package is imported):
 `transfer.copy_games`, `backup.backup_card` and `backup.scan_card` all accept it.
 
 For the whole app, put fake `diskutil`, `osascript` and `sudo` scripts first on `PATH`. The modules call
-these tools by name when the macOS paths don't exist.
+these tools by name when the macOS paths don't exist. Alternatively, run `server.make_server` from a small
+script that replaces `disks.list_disks`, `jobs.unmount`, `jobs.eject` and `actions.run_root` with stand-ins
+(and `App.start_flash` with one that writes to a temp file). Replace all of them: a stand-in disk list alone
+still lets jobs call the real `diskutil`.
+
+To try the controller support without a controller, the UI's `padLoop()` reads `navigator.getGamepads()`,
+which you can replace from the browser console. It runs on `requestAnimationFrame`, so the tab has to be
+visible.
 
 ## Conventions
 
