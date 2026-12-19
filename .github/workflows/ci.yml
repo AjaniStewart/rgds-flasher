@@ -16,8 +16,8 @@ jobs:
       matrix:
         python: ["3.9", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2  # no floating major tag, so bump this by hand
       - name: Install e2fsprogs (for the ext4 tests)
         run: brew install e2fsprogs
       - name: Install dependencies
