@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RG DS Flasher</title>
+<link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="device">
+  <!-- top screen: status, progress and log -->
+  <div class="half top">
+    <div class="brand">
+      <span class="brand-name"><img src="/static/icon.svg" width="18" height="18" alt="">RG DS Flasher · ROCKNIX</span>
+      <span class="led" id="led"></span>
+    </div>
+    <div class="bezel"><div class="screen">
+      <div class="status-label" id="phase">Ready</div>
+      <div class="status" id="status">Loading…</div>
+      <div class="bar" id="bar"><div id="fill"></div></div>
+      <div class="barmeta"><span id="barleft">&nbsp;</span><span id="pct"></span></div>
+      <div class="log" id="log"></div>
+    </div></div>
+  </div>
+
+  <div class="hinge"><span></span><span></span></div>
+
+  <!-- bottom screen: controls -->
+  <div class="half bottom">
+    <div class="bezel"><div class="screen">
+      <div class="grid">
+        <section class="panel">
+          <h2><b>1</b>Image</h2>
+          <div class="card-info" id="imginfo"><span class="muted">Checking GitHub for the latest ROCKNIX…</span></div>
+          <div class="selrow">
+            <label>Version <select id="relsel"></select></label>
+            <label>Device <select id="devsel"></select></label>
+          </div>
+          <div class="row-btns">
+            <button class="btn ghost" id="dl">Download</button>
+            <button class="btn ghost" id="relrefresh">Check again</button>
+          </div>
+          <details><summary>Use a file you already have</summary>
+            <input id="localpath" placeholder="/Users/you/Downloads/ROCKNIX-….img.gz" spellcheck="false">
+            <div class="row-btns"><button class="btn ghost" id="uselocal">Use this file</button></div>
+          </details>
+        </section>
+
+        <section class="panel">
+          <h2 class="h2row"><span><b>2</b>Card</span>
+            <button class="btn ghost sm" id="refresh">Refresh</button></h2>
+          <div class="disks" id="disks"><div class="empty">Looking for external disks…</div></div>
+          <div class="bootline" id="bootline"></div>
+          <div class="oncard" id="oncard"></div>
+        </section>
+      </div>
+
+      <div class="actions">
+        <button class="btn a" id="flash" disabled><i>A</i>Erase &amp; flash</button>
+        <button class="btn b" id="repair" disabled><i>B</i>Repair</button>
+        <button class="btn y" id="backup" disabled><i>Y</i>Back up</button>
+        <label class="chk"><input type="checkbox" id="verify" checked> Verify after writing</label>
+      </div>
+      <div class="hint" id="hint"></div>
+
+      <section class="games panel">
+        <h2 class="h2row"><span><b>3</b>Games</span>
+          <span class="row-btns tight">
+            <button class="btn ghost sm" id="gpick">Choose folder…</button>
+            <button class="btn ghost sm" id="greveal">Reveal in Finder</button>
+            <button class="btn ghost sm hidden" id="gdefault">Use Downloads/roms</button>
+            <button class="btn ghost sm" id="grescan">Rescan</button>
+          </span></h2>
+        <div class="card-info" id="gdir"><span class="muted">No games folder chosen yet.</span></div>
+        <div class="ggroups" id="ggroups"></div>
+        <div class="lastbk" id="lastbk"></div>
+        <details><summary>Paste a folder path instead</summary>
+          <input id="gpath" placeholder="/Users/you/Games" spellcheck="false">
+          <div class="row-btns"><button class="btn ghost" id="gusepath">Use this folder</button></div>
+        </details>
+        <div class="actions flat">
+          <button class="btn x" id="gcopy" disabled><i>X</i>Copy new games</button>
+          <span class="muted" id="ghint"></span>
+        </div>
+      </section>
+    </div></div>
+    <div class="foot"><span>Only reachable from this Mac. Passwords go to macOS or a terminal window, never this page.</span>
+      <button class="btn ghost" id="quit">Quit</button></div>
+  </div>
+</div>
+
+<!-- erase confirmation -->
+<div class="modal" id="modal"><div class="dialog">
+  <h3>Erase this card?</h3>
+  <p id="mtext"></p>
+  <div class="backup-opt" id="mbackup">
+    <label><input type="checkbox" id="mdobackup" checked> Back up this card's games first (recommended)</label>
+    <div class="muted" id="mbackuptext"></div>
+  </div>
+  <p>Type <code id="mdisk"></code> to confirm.</p>
+  <input id="mconfirm" autocomplete="off" spellcheck="false">
+  <div class="row"><button class="btn ghost" id="mcancel">Cancel</button>
+    <button class="btn a" id="mgo" disabled><i>A</i><span id="mgolabel">Erase &amp; flash</span></button></div>
+</div></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
